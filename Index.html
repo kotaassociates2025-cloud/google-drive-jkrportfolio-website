@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#1a1a1a; --muted:#7a7a7a; --line:#ececec; --soft:#f5f5f4; --gap:14px; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:#fff; color:var(--ink); font:15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+  button { font:inherit; cursor:pointer; }
+  .serif { font-family:"Cormorant Garamond", Georgia, serif; font-weight:500; }
+  :focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+
+  header.top { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:22px clamp(18px,4vw,56px); border-bottom:1px solid var(--line); }
+  .brand { font-size:22px; letter-spacing:.02em; line-height:1.1; }
+  .tagline { font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); margin-top:3px; }
+  .contact { font-size:13px; color:var(--muted); text-align:right; }
+  main { padding:0 clamp(18px,4vw,56px) 80px; max-width:1600px; margin:0 auto; }
+
+  .hero { text-align:center; padding:clamp(40px,8vw,90px) 0 28px; }
+  .hero h1 { font-size:clamp(34px,6vw,64px); margin:0 0 8px; line-height:1.05; }
+  .meta { color:var(--muted); font-size:13px; letter-spacing:.06em; }
+  .actions { margin-top:22px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:11px 20px; border:1px solid var(--ink); background:var(--ink); color:#fff; text-decoration:none; font-size:13px; letter-spacing:.06em; border-radius:2px; }
+  .btn.ghost { background:#fff; color:var(--ink); }
+  .btn:hover { opacity:.85; }
+
+  nav.albums { position:sticky; top:0; z-index:5; background:rgba(255,255,255,.96); backdrop-filter:blur(6px); display:flex; gap:6px; overflow-x:auto; padding:12px 0; margin-bottom:10px; border-bottom:1px solid var(--line); justify-content:center; flex-wrap:wrap; }
+  nav.albums a { white-space:nowrap; text-decoration:none; font-size:13px; padding:6px 14px; border-radius:99px; color:var(--muted); border:1px solid transparent; }
+  nav.albums a:hover, nav.albums a.on { color:var(--ink); border-color:var(--line); }
+
+  section.album { padding-top:44px; scroll-margin-top:60px; }
+  .sec-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+  .sec-head h2 { margin:0; font-size:clamp(26px,3.4vw,36px); line-height:1.1; }
+  .sec-head.d2 h2 { font-size:clamp(22px,2.6vw,28px); }
+  .sec-head.d3 h2 { font-size:20px; }
+  .crumb { font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+  .sec-head .right { display:flex; gap:14px; align-items:center; font-size:13px; color:var(--muted); }
+  .sec-head .right a { color:var(--ink); text-underline-offset:3px; }
+
+  .grid { columns:3 300px; column-gap:var(--gap); }
+  .tile { position:relative; break-inside:avoid; margin:0 0 var(--gap); background:var(--soft); cursor:zoom-in; overflow:hidden; border-radius:2px; min-height:120px; }
+  .tile img { display:block; width:100%; height:auto; opacity:0; transition:opacity .4s, transform .6s; }
+  .tile img.ok { opacity:1; }
+  .tile:hover img { transform:scale(1.02); }
+  .tile .dl { position:absolute; right:10px; bottom:10px; width:36px; height:36px; display:grid; place-items:center; background:rgba(255,255,255,.94); border-radius:50%; opacity:0; transition:opacity .2s; text-decoration:none; }
+  .tile:hover .dl, .tile .dl:focus { opacity:1; }
+  .tile .play { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; }
+  .tile .play span { width:58px; height:58px; border-radius:50%; background:rgba(255,255,255,.92); display:grid; place-items:center; }
+  .tile .broken { padding:40px 14px; text-align:center; font-size:12px; color:var(--muted); word-break:break-all; }
+  @media (hover:none) { .tile .dl { opacity:1; } }
+
+  .files { list-style:none; padding:0; margin:6px 0 0; border-top:1px solid var(--line); }
+  .files li { display:flex; justify-content:space-between; gap:12px; padding:12px 2px; border-bottom:1px solid var(--line); font-size:14px; }
+  .files a { text-underline-offset:3px; white-space:nowrap; }
+
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:30px 20px 40px; border-top:1px solid var(--line); }
+
+  /* Lightbox */
+  .lb { position:fixed; inset:0; z-index:50; background:#fff; display:flex; flex-direction:column; }
+  .lb[hidden] { display:none; }
+  .lb-top { display:flex; justify-content:space-between; align-items:center; padding:14px 18px; gap:12px; font-size:13px; color:var(--muted); }
+  .lb-stage { flex:1; position:relative; display:flex; align-items:center; justify-content:center; min-height:0; padding:0 64px; }
+  .lb-stage img { max-width:100%; max-height:100%; object-fit:contain; user-select:none; }
+  .lb-stage iframe { width:min(100%,1100px); aspect-ratio:16/9; max-height:100%; border:0; background:#000; }
+  .lb-bar { display:flex; justify-content:center; align-items:center; gap:10px; padding:14px 18px 20px; flex-wrap:wrap; }
+  .lb-name { font-size:13px; color:var(--muted); max-width:60vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .icon { width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:#fff; display:grid; place-items:center; color:var(--ink); }
+  .icon:hover { border-color:var(--ink); }
+  .nav-btn { position:absolute; top:50%; transform:translateY(-50%); }
+  .nav-btn.prev { left:12px; } .nav-btn.next { right:12px; }
+  @media (max-width:640px) { .lb-stage { padding:0 6px; } .nav-btn { display:none; } .grid { columns:2 140px; --gap:8px; } header.top { flex-direction:column; text-align:center; } .contact { text-align:center; } }
+
+  /* Landing / states */
+  .center { max-width:640px; margin:0 auto; padding:clamp(48px,10vw,110px) 0; text-align:center; }
+  .center h1 { font-size:clamp(34px,5vw,52px); margin:0 0 10px; }
+  .center p { color:var(--muted); margin:0 0 26px; }
+  .field { display:flex; gap:8px; }
+  .field input { flex:1; min-width:0; padding:13px 14px; border:1px solid #d8d8d8; border-radius:2px; font:inherit; }
+  .field input:focus { outline:none; border-color:var(--ink); }
+  .result { margin-top:26px; padding:22px; border:1px solid var(--line); text-align:left; }
+  .result .name { font-size:24px; margin-bottom:10px; }
+  .tips { text-align:left; color:var(--muted); font-size:14px; margin-top:38px; padding-left:20px; }
+  .tips li { margin-bottom:8px; }
+  .err { color:#b3261e; margin-top:14px; font-size:14px; }
+  .spinner { width:28px; height:28px; border:2px solid var(--line); border-top-color:var(--ink); border-radius:50%; animation:spin .8s linear infinite; margin:0 auto 16px; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div><div class="brand serif" id="brand"></div><div class="tagline" id="tagline"></div></div>
+  <div class="contact" id="contact"></div>
+</header>
+<main id="app"></main>
+<footer id="foot"></footer>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <div class="lb-top"><span id="lb-count"></span>
+    <button class="icon" id="lb-close" aria-label="Close (Esc)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="lb-stage" id="lb-stage">
+    <button class="icon nav-btn prev" id="lb-prev" aria-label="Previous"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div id="lb-media" style="display:contents"></div>
+    <button class="icon nav-btn next" id="lb-next" aria-label="Next"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="lb-bar">
+    <span class="lb-name" id="lb-name"></span>
+    <a class="btn" id="lb-dl" target="_blank" rel="noopener">↓ Download</a>
+    <a class="btn ghost" id="lb-open" target="_blank" rel="noopener">Open in Drive</a>
+  </div>
+</div>
+
+<script>
+const BOOT = <?!= boot ?>;
+const C = BOOT.config;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+const img = (id, w) => 'https://lh3.googleusercontent.com/d/' + id + '=w' + w;
+const thumb = (id, w) => 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + w;
+const dlUrl = id => 'https://drive.google.com/uc?export=download&id=' + id;
+const fileUrl = id => 'https://drive.google.com/file/d/' + id + '/view';
+const folderUrl = id => 'https://drive.google.com/drive/folders/' + id;
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+const ICON_DL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14"/></svg>';
+const ICON_PLAY = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+
+function extractId(s) {
+  s = String(s || '').trim();
+  const m = s.match(/\/folders\/([a-zA-Z0-9_-]{10,})/) || s.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+  return m ? m[1] : (/^[a-zA-Z0-9_-]{10,}$/.test(s) ? s : '');
+}
+
+/* ---------- Header / footer ---------- */
+$('#brand').textContent = C.STUDIO_NAME;
+$('#tagline').textContent = C.TAGLINE || '';
+if (C.CONTACT) {
+  const c = C.CONTACT, href = c.includes('@') ? 'mailto:' + c : (/^https?:/.test(c) ? c : 'https://' + c);
+  $('#contact').innerHTML = '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(c) + '</a>';
+}
+$('#foot').textContent = '© ' + new Date().getFullYear() + ' ' + C.STUDIO_NAME + ' · All rights reserved';
+
+/* ---------- Landing page: paste a Drive link, get a gallery link ---------- */
+function showLanding() {
+  $('#app').innerHTML = `
+    <div class="center">
+      <h1 class="serif">Create a client gallery</h1>
+      <p>Paste a Google Drive folder link. Each sub-folder becomes its own album.</p>
+      <form class="field" id="f"><input id="link" placeholder="https://drive.google.com/drive/folders/…" aria-label="Google Drive folder link" autocomplete="off"><button class="btn">Create</button></form>
+      <div class="err" id="err" role="alert"></div>
+      <div id="res"></div>
+      <ol class="tips">
+        <li>In Google Drive, right-click your folder → <b>Share</b> → General access → <b>Anyone with the link</b> (Viewer).</li>
+        <li>Copy the folder link and paste it above.</li>
+        <li>Send your client the gallery link. Photos you add to the folder later show up automatically.</li>
+      </ol>
+    </div>`;
+  $('#f').onsubmit = ev => {
+    ev.preventDefault();
+    const id = extractId($('#link').value);
+    $('#err').textContent = ''; $('#res').innerHTML = '';
+    if (!id) { $('#err').textContent = 'That does not look like a Google Drive folder link.'; return; }
+    $('#res').innerHTML = '<div class="result"><div class="spinner"></div></div>';
+    google.script.run
+      .withSuccessHandler(r => {
+        $('#res').innerHTML = `
+          <div class="result">
+            <div class="name serif">${esc(r.name)}</div>
+            <div class="field"><input id="out" readonly value="${esc(r.url)}" aria-label="Gallery link"><button class="btn ghost" id="copy" type="button">Copy</button></div>
+            <div class="actions" style="justify-content:flex-start"><a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener">Open gallery</a></div>
+          </div>`;
+        $('#copy').onclick = () => {
+          const o = $('#out'); o.select();
+          const done = () => { $('#copy').textContent = 'Copied ✓'; };
+          (navigator.clipboard ? navigator.clipboard.writeText(o.value).then(done, () => { document.execCommand('copy'); done(); }) : (document.execCommand('copy'), done()));
+        };
+      })
+      .withFailureHandler(e => { $('#res').innerHTML = ''; $('#err').textContent = e.message || e; })
+      .checkFolder(id);
+  };
+}
+
+function showError(msg) {
+  $('#app').innerHTML = `<div class="center"><h1 class="serif">Gallery unavailable</h1><p>${esc(msg)}</p></div>`;
+}
+
+/* ---------- Gallery ---------- */
+let MEDIA = [];
+function render(root) {
+  const sections = [];
+  (function walk(node, path, depth) {
+    const items = node.items.slice().sort(byName);
+    const media = items.filter(i => i.type !== 'file'), files = items.filter(i => i.type === 'file');
+    if (media.length || files.length) sections.push({ node, path, depth, media, files });
+    node.folders.slice().sort(byName).forEach(f => walk(f, path.concat(f.name), depth + 1));
+  })(root, [], 0);
+
+  const allMedia = sections.flatMap(s => s.media);
+  const photos = allMedia.filter(m => m.type === 'image').length, videos = allMedia.length - photos;
+  const albums = sections.filter(s => s.depth > 0);
+  const meta = [photos && plural(photos, 'photo'), videos && plural(videos, 'video'), albums.length > 1 && plural(albums.length, 'album')].filter(Boolean).join('  ·  ');
+
+  let html = `<div class="hero"><h1 class="serif">${esc(root.name)}</h1><div class="meta">${meta || 'This folder is empty'}</div>
+    <div class="actions"><a class="btn" href="${folderUrl(root.id)}" target="_blank" rel="noopener">${ICON_DL} Download all</a></div></div>`;
+
+  if (albums.length > 1) {
+    html += '<nav class="albums" aria-label="Albums">' + albums.map(s => `<a href="#a-${s.node.id}" data-a="${s.node.id}">${esc(s.node.name)}</a>`).join('') + '</nav>';
+  }
+
+  MEDIA = [];
+  sections.forEach(s => {
+    const n = s.media.filter(m => m.type === 'image').length, v = s.media.length - n;
+    const count = [n && plural(n, 'photo'), v && plural(v, 'video')].filter(Boolean).join(' · ');
+    html += `<section class="album" id="a-${s.node.id}">`;
+    if (s.depth > 0) {
+      html += `<div class="sec-head d${Math.min(s.depth, 3)}"><div>${s.path.length > 1 ? `<div class="crumb">${esc(s.path.slice(0, -1).join(' / '))}</div>` : ''}<h2 class="serif">${esc(s.node.name)}</h2></div>
+        <div class="right"><span>${count}</span><a href="${folderUrl(s.node.id)}" target="_blank" rel="noopener">Download album</a></div></div>`;
+    }
+    if (s.media.length) {
+      html += '<div class="grid">' + s.media.map(m => {
+        const i = MEDIA.push(m) - 1;
+        return `<figure class="tile" data-i="${i}" tabindex="0" role="button" aria-label="View ${esc(m.name)}">
+          <img loading="lazy" src="${img(m.id, 900)}" data-id="${m.id}" alt="${esc(m.name)}">
+          ${m.type === 'video' ? `<div class="play"><span>${ICON_PLAY}</span></div>` : ''}
+          <a class="dl" href="${dlUrl(m.id)}" target="_blank" rel="noopener" aria-label="Download ${esc(m.name)}" title="Download">${ICON_DL}</a></figure>`;
+      }).join('') + '</div>';
+    }
+    if (s.files.length) {
+      html += '<ul class="files">' + s.files.map(f => `<li><span>${esc(f.name)}</span><a href="${dlUrl(f.id)}" target="_blank" rel="noopener">Download</a></li>`).join('') + '</ul>';
+    }
+    html += '</section>';
+  });
+  $('#app').innerHTML = html;
+
+  // image load / fallback handling
+  document.querySelectorAll('.tile img').forEach(im => {
+    im.addEventListener('load', () => im.classList.add('ok'));
+    im.addEventListener('error', () => {
+      if (!im.dataset.tried) { im.dataset.tried = 1; im.src = thumb(im.dataset.id, 900); return; }
+      im.replaceWith(Object.assign(document.createElement('div'), { className: 'broken', textContent: im.alt }));
+    });
+    if (im.complete && im.naturalWidth) im.classList.add('ok');
+  });
+  document.querySelectorAll('.tile').forEach(t => {
+    t.addEventListener('click', e => { if (!e.target.closest('.dl')) openLb(+t.dataset.i); });
+    t.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLb(+t.dataset.i); } });
+  });
+
+  // highlight current album in the nav
+  const links = [...document.querySelectorAll('nav.albums a')];
+  if (links.length && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(en => {
+      if (en.isIntersecting) links.forEach(l => l.classList.toggle('on', 'a-' + l.dataset.a === en.target.id));
+    }), { rootMargin: '-40% 0px -55% 0px' });
+    document.querySelectorAll('section.album').forEach(s => io.observe(s));
+  }
+}
+
+/* ---------- Lightbox ---------- */
+let cur = -1, lastFocus = null;
+function openLb(i) { lastFocus = document.activeElement; $('#lb').hidden = false; document.body.style.overflow = 'hidden'; show(i); $('#lb-close').focus(); }
+function closeLb() { $('#lb').hidden = true; $('#lb-media').innerHTML = ''; document.body.style.overflow = ''; cur = -1; if (lastFocus) lastFocus.focus(); }
+function show(i) {
+  cur = (i + MEDIA.length) % MEDIA.length;
+  const m = MEDIA[cur];
+  if (m.type === 'video') {
+    $('#lb-media').innerHTML = `<iframe src="https://drive.google.com/file/d/${m.id}/preview" allow="autoplay; fullscreen" allowfullscreen title="${esc(m.name)}"></iframe>`;
+  } else {
+    $('#lb-media').innerHTML = `<img src="${img(m.id, 2000)}" alt="${esc(m.name)}">`;
+    const im = $('#lb-media img');
+    im.onerror = () => { if (!im.dataset.tried) { im.dataset.tried = 1; im.src = thumb(m.id, 2000); } };
+    const nx = MEDIA[(cur + 1) % MEDIA.length];
+    if (nx.type === 'image') new Image().src = img(nx.id, 2000); // preload next
+  }
+  $('#lb-count').textContent = (cur + 1) + ' / ' + MEDIA.length;
+  $('#lb-name').textContent = m.name;
+  $('#lb-dl').href = dlUrl(m.id);
+  $('#lb-open').href = fileUrl(m.id);
+}
+$('#lb-close').onclick = closeLb;
+$('#lb-prev').onclick = () => show(cur - 1);
+$('#lb-next').onclick = () => show(cur + 1);
+document.addEventListener('keydown', e => {
+  if ($('#lb').hidden) return;
+  if (e.key === 'Escape') closeLb();
+  else if (e.key === 'ArrowLeft') show(cur - 1);
+  else if (e.key === 'ArrowRight') show(cur + 1);
+});
+let tx = null;
+$('#lb-stage').addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+$('#lb-stage').addEventListener('touchend', e => {
+  if (tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
+});
+
+/* ---------- Start ---------- */
+if (!BOOT.folderId) {
+  showLanding();
+} else {
+  $('#app').innerHTML = '<div class="center"><div class="spinner"></div><p>Loading gallery…</p></div>';
+  google.script.run
+    .withSuccessHandler(json => render(JSON.parse(json)))
+    .withFailureHandler(e => showError(e.message || String(e)))
+    .getGallery(BOOT.folderId);
+}
+</script>
+</body>
+</html>
